@@ -1,12 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  CalendarDays,
   ChevronRight,
-  Film,
-  Image as ImageIcon,
-  MessageSquareText,
-  MoonStar,
-  Sparkles,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -317,20 +311,6 @@ function SeverityBar({ scores, compact = false }: { scores: SeverityScoreEntry[]
   )
 }
 
-function selectedSeverityLabel(scores: SeverityScoreEntry[]) {
-  const top = scores.reduce<SeverityScoreEntry | null>((current, candidate) => {
-    const currentVotes = current?.voteCount ?? -1
-    const candidateVotes = candidate.voteCount ?? -1
-    return candidateVotes > currentVotes ? candidate : current
-  }, null)
-
-  if (!top || (top.voteCount ?? 0) <= 0) {
-    return 'Unrated'
-  }
-
-  return `${severityLabels[top.severityLevel]} / ${top.voteCount} votes`
-}
-
 function formatSeveritySummary(scores: SeverityScoreEntry[]) {
   const totalVotes = scores.reduce((total, entry) => total + (entry.voteCount ?? 0), 0)
 
@@ -356,10 +336,6 @@ function formatSeveritySummary(scores: SeverityScoreEntry[]) {
   return 'Light severity mix'
 }
 
-function scoreVotes(scores: SeverityScoreEntry[] = [], level: SeverityLevel) {
-  return scores.find((entry) => entry.severityLevel === level)?.voteCount ?? 0
-}
-
 function formatDate(value: string) {
   const date = new Date(value)
 
@@ -372,26 +348,6 @@ function formatDate(value: string) {
 
 function movieKey(movie: Movie) {
   return movie.id ?? `${movie.title}-${movie.uploadedAt}`
-}
-
-function InfoChip({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode
-  label: string
-  value: string
-}) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-      <div className="mb-2 flex items-center gap-2 text-cyan-300">
-        {icon}
-        <span className="text-xs uppercase tracking-[0.24em] text-slate-400">{label}</span>
-      </div>
-      <div className="text-sm font-medium text-white">{value}</div>
-    </div>
-  )
 }
 
 export default App
