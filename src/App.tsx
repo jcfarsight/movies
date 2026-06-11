@@ -20,6 +20,8 @@ type Movie = {
   mediaSource: string
   imageHref: string
   uploadedAt: string
+  genre?: string
+  plot?: string
   sexualContentSeverityScore?: SeverityScoreEntry[]
   sexualContentReviews?: string[]
   id?: string
@@ -175,7 +177,7 @@ function App() {
                   </div>
                   <DialogTitle className="text-3xl">{selectedMovie.title}</DialogTitle>
                   <DialogDescription className="text-slate-300">
-                    Reviews and severity breakdown for the selected title.
+                    {moviePlot(selectedMovie)}
                   </DialogDescription>
                 </div>
               </div>
@@ -252,6 +254,25 @@ function MovieCard({ movie, onOpen }: { movie: Movie; onOpen: () => void }) {
             <span className="truncate">Uploaded {formatDate(movie.uploadedAt)}</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-cyan-300 transition-transform duration-300 group-hover:translate-x-0.5" />
           </CardDescription>
+          <div className="space-y-2 pt-1">
+            {formatGenres(movie).length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {formatGenres(movie).map((genre) => (
+                  <span
+                    key={genre}
+                    className="inline-flex items-center rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-xs text-slate-200"
+                  >
+                    {genre}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {moviePlot(movie) ? (
+              <p className="line-clamp-3 text-sm leading-6 text-slate-300">
+                {moviePlot(movie)}
+              </p>
+            ) : null}
+          </div>
         </CardHeader>
 
         <CardContent className="space-y-4 pb-5">
@@ -348,6 +369,19 @@ function formatDate(value: string) {
 
 function movieKey(movie: Movie) {
   return movie.id ?? `${movie.title}-${movie.uploadedAt}`
+}
+
+function formatGenres(movie: Movie) {
+  const rawGenres = movie.genre ?? ''
+
+  return rawGenres
+    .split(',')
+    .map((genre) => genre.trim())
+    .filter(Boolean)
+}
+
+function moviePlot(movie: Movie) {
+  return movie.plot ?? ''
 }
 
 export default App
