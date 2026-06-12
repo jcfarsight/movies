@@ -27,22 +27,6 @@ type Movie = {
   id?: string
 }
 
-const severityOrder: SeverityLevel[] = ['none', 'mild', 'moderate', 'severe']
-
-const severityLabels: Record<SeverityLevel, string> = {
-  none: 'None',
-  mild: 'Mild',
-  moderate: 'Moderate',
-  severe: 'Severe',
-}
-
-const severityClasses: Record<SeverityLevel, string> = {
-  none: 'bg-emerald-400/90 text-emerald-950',
-  mild: 'bg-cyan-300/90 text-slate-950',
-  moderate: 'bg-amber-300/90 text-slate-950',
-  severe: 'bg-rose-400/90 text-rose-950',
-}
-
 const movieSourceLabels: Record<string, string> = {
   tvnz: 'TVNZ',
   threenow: 'ThreeNow',
@@ -184,16 +168,6 @@ function App() {
 
               <div className="min-h-0 space-y-5 pr-1 md:max-h-[calc(90vh-3rem)] md:overflow-y-auto">
                 <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-lg font-semibold">Severity Score</h3>
-                    <span className="text-sm text-slate-300">
-                        {formatSeveritySummary(selectedMovie.sexualContentSeverityScore ?? [])}
-                    </span>
-                  </div>
-                    <SeverityBar scores={selectedMovie.sexualContentSeverityScore ?? []} />
-                </section>
-
-                <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
                   <h3 className="text-lg font-semibold">Reviews</h3>
                   {(selectedMovie.sexualContentReviews ?? []).length > 0 ? (
                     <ul className="space-y-3">
@@ -276,7 +250,6 @@ function MovieCard({ movie, onOpen }: { movie: Movie; onOpen: () => void }) {
         </CardHeader>
 
         <CardContent className="space-y-4 pb-5">
-          <SeverityBar scores={movie.sexualContentSeverityScore ?? []} compact />
           <div className="flex items-center justify-between text-sm text-slate-400">
             <span>{(movie.sexualContentReviews ?? []).length} reviews</span>
           </div>
@@ -284,77 +257,6 @@ function MovieCard({ movie, onOpen }: { movie: Movie; onOpen: () => void }) {
       </Card>
     </button>
   )
-}
-
-function SeverityBar({ scores, compact = false }: { scores: SeverityScoreEntry[]; compact?: boolean }) {
-  const totalVotes = scores.reduce((total, entry) => total + (entry.voteCount ?? 0), 0)
-
-  return (
-    <div className={cn('space-y-2', compact && 'space-y-1.5')}>
-      <div className={cn('flex h-3 overflow-hidden rounded-full border border-white/10 bg-black/30', compact && 'h-2.5')}>
-        {severityOrder.map((level) => {
-          const votes = scores.find((entry) => entry.severityLevel === level)?.voteCount ?? 0
-          const width = totalVotes > 0 ? `${(votes / totalVotes) * 100}%` : '25%'
-
-          return (
-            <div
-              key={level}
-              title={`${severityLabels[level]}: ${votes} votes`}
-              className={cn('h-full transition-all duration-300', severityClasses[level])}
-              style={{ width }}
-            />
-          )
-        })}
-      </div>
-      <div className="flex flex-wrap gap-2 text-xs text-slate-300">
-        {severityOrder.map((level) => {
-          const votes = scores.find((entry) => entry.severityLevel === level)?.voteCount ?? 0
-          return (
-            <span
-              key={level}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-2.5 py-1"
-            >
-              <span
-                className={cn(
-                  'h-2 w-2 rounded-full',
-                  level === 'none' && 'bg-emerald-300',
-                  level === 'mild' && 'bg-cyan-300',
-                  level === 'moderate' && 'bg-amber-300',
-                  level === 'severe' && 'bg-rose-300',
-                )}
-              />
-              {severityLabels[level]} {votes}
-            </span>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-function formatSeveritySummary(scores: SeverityScoreEntry[]) {
-  const totalVotes = scores.reduce((total, entry) => total + (entry.voteCount ?? 0), 0)
-
-  if (totalVotes === 0) {
-    return 'No votes'
-  }
-
-  const weighted = scores.reduce((total, entry) => {
-    const index = severityOrder.indexOf(entry.severityLevel)
-    return total + index * (entry.voteCount ?? 0)
-  }, 0)
-
-  const average = weighted / totalVotes
-
-  if (average >= 2.4) {
-    return 'Heavy severity mix'
-  }
-
-  if (average >= 1.4) {
-    return 'Moderate severity mix'
-  }
-
-  return 'Light severity mix'
 }
 
 function formatDate(value: string) {
