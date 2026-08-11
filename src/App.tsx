@@ -19,6 +19,7 @@ type Movie = {
   title: string
   mediaSource: string
   imageHref: string
+  imdbId: string
   uploadedAt: string
   genre?: string
   plot?: string
@@ -54,18 +55,18 @@ function App() {
 
         const response = await fetch(movieFeedUrl, { signal: controller.signal })
 
-        if (!response.ok) {
-          throw new Error(`Failed to load movies: ${response.status}`)
-        }
+            if (!response.ok) {
+              throw new Error(`Failed to load movies: ${response.status}`)
+            }
 
-        const data = (await response.json()) as Movie[]
+            const data = (await response.json()) as Movie[]
 
-        if (!Array.isArray(data)) {
-          throw new Error('Movie feed is not an array.')
-        }
+            if (!Array.isArray(data)) {
+              throw new Error('Movie feed is not an array.')
+            }
 
-        setMovies(data)
-        setStatus('ready')
+            setMovies(data)
+            setStatus('ready')
       } catch (error) {
         if (controller.signal.aborted) {
           return
@@ -83,7 +84,10 @@ function App() {
 
   const sortedMovies = useMemo(() => {
     return [...movies].sort((left, right) => {
-      return new Date(right.uploadedAt).getTime() - new Date(left.uploadedAt).getTime()
+      const leftTime = getSortableDate(left.uploadedAt)
+      const rightTime = getSortableDate(right.uploadedAt)
+
+      return rightTime - leftTime
     })
   }, [movies])
 
@@ -169,22 +173,13 @@ function App() {
               <div className="min-h-0 space-y-5 pr-1 md:max-h-[calc(90vh-3rem)] md:overflow-y-auto">
                 <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
                   <h3 className="text-lg font-semibold">Reviews</h3>
-                  {(selectedMovie.sexualContentReviews ?? []).length > 0 ? (
-                    <ul className="space-y-3">
-                      {(selectedMovie.sexualContentReviews ?? []).map((review, index) => (
-                        <li
-                          key={`${selectedMovie.id ?? selectedMovie.title}-review-${index}`}
-                          className="rounded-xl border border-white/10 bg-slate-950/50 p-4 text-sm leading-6 text-slate-200"
-                        >
-                          {review}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm leading-6 text-slate-300">
-                      No reviews were included for this title.
-                    </p>
-                  )}
+                  <a
+                    href={`https://www.imdb.com/title/${selectedMovie.imdbId}/parentalguide/`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open IMDB
+                  </a>
                 </section>
               </div>
             </div>
@@ -248,12 +243,6 @@ function MovieCard({ movie, onOpen }: { movie: Movie; onOpen: () => void }) {
             ) : null}
           </div>
         </CardHeader>
-
-        <CardContent className="space-y-4 pb-5">
-          <div className="flex items-center justify-between text-sm text-slate-400">
-            <span>{(movie.sexualContentReviews ?? []).length} reviews</span>
-          </div>
-        </CardContent>
       </Card>
     </button>
   )
@@ -262,11 +251,21 @@ function MovieCard({ movie, onOpen }: { movie: Movie; onOpen: () => void }) {
 function formatDate(value: string) {
   const date = new Date(value)
 
+  if (Number.isNaN(date.getTime())) {
+    return 'Date unavailable'
+  }
+
   return new Intl.DateTimeFormat('en-NZ', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
   }).format(date)
+}
+
+function getSortableDate(value: string) {
+  const date = new Date(value)
+
+  return Number.isNaN(date.getTime()) ? 0 : date.getTime()
 }
 
 function movieKey(movie: Movie) {
