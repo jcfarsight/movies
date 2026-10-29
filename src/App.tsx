@@ -8,13 +8,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 
-type SeverityLevel = 'none' | 'mild' | 'moderate' | 'severe'
-
-type SeverityScoreEntry = {
-  severityLevel: SeverityLevel
-  voteCount?: number
-}
-
 type Movie = {
   title: string
   mediaSource: string
@@ -23,8 +16,6 @@ type Movie = {
   uploadedAt: string
   genre?: string
   plot?: string
-  sexualContentSeverityScore?: SeverityScoreEntry[]
-  sexualContentReviews?: string[]
   id?: string
 }
 
